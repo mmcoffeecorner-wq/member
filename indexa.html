@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Member Verification</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: black;
+      color: white;
+      text-align: center;
+    }
+
+    h2 {
+      margin: 10px;
+      font-size: 18px;
+    }
+
+    #reader {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #result {
+      position: fixed;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      font-size: 22px;
+      font-weight: bold;
+      padding: 10px;
+      background: rgba(0,0,0,0.6);
+    }
+
+    .valid { color: lime; }
+    .invalid { color: red; }
+  </style>
+</head>
+
+<body>
+
+<h2>SCAN MEMBER CARD</h2>
+
+<div id="reader"></div>
+
+<div id="result">Starting camera...</div>
+
+<script>
+  const validCards = {
+    "MCKSZRBG14GVNTZ": true
+  };
+
+  function onScanSuccess(decodedText) {
+    let result = document.getElementById("result");
+
+    if (validCards[decodedText]) {
+      result.className = "valid";
+      result.innerHTML = "✅ VERIFIED MEMBER CARD";
+    } else {
+      result.className = "invalid";
+      result.innerHTML = "❌ INVALID CARD";
+    }
+  }
+
+  function startScanner() {
+    const scanner = new Html5Qrcode("reader");
+
+    Html5Qrcode.getCameras().then(devices => {
+      let cameraId = devices[0].id;
+
+      for (let d of devices) {
+        if (d.label.toLowerCase().includes("back")) {
+          cameraId = d.id;
+        }
+      }
+
+      scanner.start(
+        cameraId,
+        {
+          fps: 12,
+          qrbox: { width: 280, height: 280 }, // 🔥 lebih fokus ke tengah
+          aspectRatio: 1.0
+        },
+        onScanSuccess
+      );
+    });
+  }
+
+  window.onload = startScanner;
+</script>
+
+</body>
+</html>
